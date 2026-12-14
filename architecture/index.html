@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardware-aware agent to orchestrate and optimize NN training workloads.">
+        <meta name="description" content="Rule-based agent that chooses the ANE or CPU backend for a described neural-network training job.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trainpilot-architecture" class="md-skip">
+        <a href="#architecture" class="md-skip">
           Skip to content
         </a>
       
@@ -596,38 +596,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-diagram" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Diagram
+        Modules
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Descriptions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Module Descriptions">
+    <nav class="md-nav" aria-label="Modules">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#train_orchestratedpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        train_orchestrated.py
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#hardware_orchestratorpy" class="md-nav__link">
@@ -641,10 +619,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
+  <a href="#train_orchestratedpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        tests/__init__.py
+        train_orchestrated.py
       
     </span>
   </a>
@@ -657,10 +635,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow-explanation" class="md-nav__link">
+  <a href="#what-is-not-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Flow Explanation
+        What is not built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
       
     </span>
   </a>
@@ -783,38 +772,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-diagram" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Diagram
+        Modules
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Descriptions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Module Descriptions">
+    <nav class="md-nav" aria-label="Modules">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#train_orchestratedpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        train_orchestrated.py
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#hardware_orchestratorpy" class="md-nav__link">
@@ -828,10 +795,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
+  <a href="#train_orchestratedpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        tests/__init__.py
+        train_orchestrated.py
       
     </span>
   </a>
@@ -844,10 +811,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow-explanation" class="md-nav__link">
+  <a href="#what-is-not-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Flow Explanation
+        What is not built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
       
     </span>
   </a>
@@ -874,42 +852,84 @@
   
 
 
-<h1 id="trainpilot-architecture">TrainPilot Architecture<a class="headerlink" href="#trainpilot-architecture" title="Permanent link">&para;</a></h1>
-<p>TrainPilot is a sophisticated training orchestration system designed to intelligently manage and optimize the execution of neural network training jobs. Its core purpose is to dynamically select the most efficient hardware backend—either specialized Accelerated Neural Engine (ANE) hardware or standard CPU—based on a comprehensive analysis of the workload characteristics and current system resource availability. This intelligent routing minimizes training time and maximizes hardware utilization.</p>
-<h2 id="system-diagram">System Diagram<a class="headerlink" href="#system-diagram" title="Permanent link">&para;</a></h2>
-<p>The following diagram illustrates the high-level relationships between the core components of TrainPilot.</p>
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<p>TrainPilot is two modules at the top level of the repository. <code>hardware_orchestrator.py</code> holds <code>HardwareOrchestrator</code>, an observe, think, act loop that uses only the standard library. <code>train_orchestrated.py</code> holds the command line, <code>get_hardware_state()</code> and <code>TrainingEnvironment</code>.</p>
 <pre class="mermaid"><code>graph TD
-    A[User Input/Job Request] --&gt; B(train_orchestrated.py);
-    B --&gt; C{ReasoningAgent};
-    C --&gt; D[hardware_orchestrator.py];
-    D --&gt; E[ANE Trainer Interface];
-    D --&gt; F[CPU Trainer Interface];
-    C --&gt; G[Performance Logs];
-    C --&gt; H[System Metrics (ANE/CPU Utilization)];
-    D --&gt; I[Model Architecture/Dataset Info];
-    E --&gt; J(Training Execution);
-    F --&gt; J;
-    J --&gt; G;</code></pre>
-<h2 id="module-descriptions">Module Descriptions<a class="headerlink" href="#module-descriptions" title="Permanent link">&para;</a></h2>
-<h3 id="train_orchestratedpy"><code>train_orchestrated.py</code><a class="headerlink" href="#train_orchestratedpy" title="Permanent link">&para;</a></h3>
-<p>This serves as the primary entry point and high-level workflow manager for TrainPilot. It receives the initial training job request (specifying model architecture, dataset size, etc.). It initializes the <code>ReasoningAgent</code> within the <code>hardware_orchestrator</code> and drives the overall training lifecycle: profiling the workload, receiving the backend decision, and initiating the appropriate training execution path.</p>
+    A[Command line: --model, --dataset] --&gt; B[train_orchestrated.py];
+    B --&gt; C[profile_workload];
+    B --&gt; H[get_hardware_state];
+    C --&gt; D[observe / think];
+    H --&gt; D;
+    D --&gt; E[select_backend: five rules];
+    E --&gt; F[act];
+    F --&gt; G[TrainingEnvironment.execute_training];</code></pre>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
 <h3 id="hardware_orchestratorpy"><code>hardware_orchestrator.py</code><a class="headerlink" href="#hardware_orchestratorpy" title="Permanent link">&para;</a></h3>
-<p>This is the brain of the system, housing the <code>ReasoningAgent</code>. The agent is responsible for the decision-making logic. It consumes various inputs—model complexity, dataset size, real-time utilization data, and historical performance logs—to make an informed choice. Its key responsibilities include:
-*   <strong><code>profile_workload()</code></strong>: Analyzes the input model architecture and dataset to extract quantifiable complexity metrics (e.g., FLOPs, parameter count).
-*   <strong><code>predict_performance()</code></strong>: Uses historical data and current metrics to estimate the expected training time on both ANE and CPU.
-*   <strong><code>select_backend()</code></strong>: Compares the predicted performance and current resource availability to decide whether to invoke the ANE trainer or fall back to CPU training.</p>
-<h3 id="tests__init__py"><code>tests/__init__.py</code><a class="headerlink" href="#tests__init__py" title="Permanent link">&para;</a></h3>
-<p>This module contains the testing infrastructure for TrainPilot. It is crucial for validating the correctness of the <code>ReasoningAgent</code>'s decision-making process. Tests are specifically designed to verify that the agent correctly routes workloads based on defined success criteria (e.g., correctly routing small CNNs to ANE, large RNNs to CPU, etc.).</p>
-<h2 id="data-flow-explanation">Data Flow Explanation<a class="headerlink" href="#data-flow-explanation" title="Permanent link">&para;</a></h2>
-<p>The data flow in TrainPilot follows a sequential decision-making pattern:</p>
-<ol>
-<li><strong>Initialization:</strong> <code>train_orchestrated.py</code> receives the raw training job parameters (Model Architecture, Dataset Size).</li>
-<li><strong>Profiling:</strong> These parameters are passed to the <code>ReasoningAgent</code> within <code>hardware_orchestrator.py</code>, which executes <code>profile_workload()</code> to generate complexity metrics.</li>
-<li><strong>Observation &amp; Prediction:</strong> The Agent gathers real-time data (ANE/CPU utilization) and historical data (Performance Logs). It then uses these observations to execute <code>predict_performance()</code>, generating time estimates for both potential backends.</li>
-<li><strong>Decision Making:</strong> Based on the predictions and current constraints, the Agent calls <code>select_backend()</code>, outputting a definitive choice (ANE or CPU).</li>
-<li><strong>Execution:</strong> <code>train_orchestrated.py</code> receives this decision and delegates the training job to the corresponding backend interface (ANE Trainer or CPU Trainer).</li>
-<li><strong>Feedback Loop:</strong> As training progresses, performance metrics are captured and fed back into the <strong>Performance Logs</strong>, enriching the data available for future iterations of the <code>ReasoningAgent</code>.</li>
-</ol>
+<ul>
+<li><code>profile_workload(model_config, dataset_size)</code> returns a profile (<code>params</code>, <code>layers</code>, <code>has_conv</code>, <code>has_rnn</code>, <code>depth</code>, <code>avg_layer_size</code>). For <code>small_cnn</code>, <code>large_dense</code> and <code>sequential_model</code> the values come from a fixed table in the code, with <code>has_conv</code>, <code>has_rnn</code> and <code>layers</code> overridable from the config. Any other name gets a rough profile computed from the config.</li>
+<li><code>observe()</code> stores a hardware state and a profile; <code>think()</code> applies <code>select_backend()</code> to them (and returns <code>cpu</code> if nothing was observed).</li>
+<li><code>select_backend(profile, hardware_state)</code> returns the first rule that matches:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Condition</th>
+<th>Backend</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ane_available</code> is false</td>
+<td>cpu</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>model has a recurrent part</td>
+<td>cpu</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>3</td>
+<td>model has convolutions and CPU use is below 0.5</td>
+<td>ane</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td>4</td>
+<td>no convolutions, not recurrent, CPU use below 0.3</td>
+<td>ane</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>5</td>
+<td>anything else</td>
+<td>cpu</td>
+<td>0.8</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>predict_performance(profile, backend)</code> is a formula, not a measurement and not a model fitted to logs: a base time of <code>(log2(params) + layers) / 10</code> seconds, multiplied by 1.8 for a recurrent model on <code>ane</code>, 0.4 for a convolutional model on <code>ane</code>, 0.8 for any other model on <code>ane</code>, and 1.0 on <code>cpu</code>. It ignores the dataset size and the hardware load. For <code>small_cnn</code> it gives 0.74 s on <code>ane</code> and 1.86 s on <code>cpu</code>.</li>
+<li><code>act(action, environment)</code> calls <code>environment.execute_training()</code> and returns its result, or a failure dict if it raises.</li>
+</ul>
+<h3 id="train_orchestratedpy"><code>train_orchestrated.py</code><a class="headerlink" href="#train_orchestratedpy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>get_hardware_state()</code> records whether <code>ane_trainer</code> can be imported and the CPU load from <code>psutil</code>. It does not query for a Neural Engine.</li>
+<li><code>TrainingEnvironment.execute_training()</code> trains a 784-128-10 network on the arrays you give it for one epoch (batches of 32, SGD at 0.01), whatever model you named. The <code>ane</code> backend calls the <code>ane_trainer</code> package, which itself falls back to the CPU.</li>
+<li><code>main()</code> runs profile, observe, think, predict and act, and exits 0 or 1.</li>
+</ul>
+<h2 id="what-is-not-built">What is not built<a class="headerlink" href="#what-is-not-built" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The agent keeps no performance log and learns nothing from past runs; there is no feedback loop and no reinforcement learning.</li>
+<li>No model's FLOPs, memory access or data loading time are computed.</li>
+<li>No timed training run on real hardware is recorded in the repository.</li>
+</ul>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p><code>tests/</code> checks the profiles, the rules and the formula. Run <code>pytest tests/</code>. <code>TestSpeedupCalculationAC22</code> in <code>tests/test_integration.py</code> computes a speedup from <code>predict_performance()</code>, that is, from the formula above.</p>
 
 
 

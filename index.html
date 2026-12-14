@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardware-aware agent to orchestrate and optimize NN training workloads.">
+        <meta name="description" content="Rule-based agent that chooses the ANE or CPU backend for a described neural-network training job.">
       
       
         <meta name="author" content="Andrew Young">
@@ -401,6 +401,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="." class="md-nav__link md-nav__link--active">
         
   
@@ -417,6 +435,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -665,6 +724,36 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -684,69 +773,26 @@
 
 
 <h1 id="trainpilot">TrainPilot<a class="headerlink" href="#trainpilot" title="Permanent link">&para;</a></h1>
-<div class="hero">
-  <div class="container">
-    <h1 class="display-1 text-center">TrainPilot</h1>
-    <p class="lead text-center mt-3">Hardware-aware agent to orchestrate and optimize NN training workloads.</p>
-    <div class="d-flex justify-content-center mt-4">
-      <a href="/getting_started.md" class="btn btn-primary btn-lg me-3">🚀 Get Started</a>
-      <a href="#features" class="btn btn-outline-secondary btn-lg">✨ Learn More</a>
-    </div>
-  </div>
+<p>TrainPilot is a small rule-based agent that chooses, for a described neural-network training job, whether to run it on the Apple Neural Engine (<code>ane</code>) or on the CPU (<code>cpu</code>).</p>
+<div class="admonition note">
+<p class="admonition-title">Status</p>
+<p>An experimental implementation, run from a clone of the repository. Both backends train the same small network on the CPU; the <code>ane</code> one only differs in that it calls the <code>ane_trainer</code> package, which itself falls back to the CPU. The routing rules and predicted times are fixed numbers written in the code. No timed run on real hardware is recorded in the repository.</p>
 </div>
-
-<div class="container my-5">
-
-  <h2 id="features" class="text-center mb-5">Key Capabilities</h2>
-  <div class="row g-4">
-
-    <!-- Feature Card 1: Intelligent Orchestration -->
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body text-center">
-          <i class="bi bi-cpu fs-1 text-primary mb-3"></i>
-          <h5 class="card-title">Intelligent Orchestration</h5>
-          <p class="card-text">Our ReasoningAgent dynamically decides between high-performance ANE or efficient CPU training based on real-time system metrics.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Feature Card 2: Deep Workload Profiling -->
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body text-center">
-          <i class="bi bi-graph-up-arrow fs-1 text-success mb-3"></i>
-          <h5 class="card-title">Workload Profiling</h5>
-          <p class="card-text">Accurately extracts model complexity (architecture, dataset size) to predict resource needs before training begins.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Feature Card 3: Performance Prediction -->
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body text-center">
-          <i class="bi bi-clock-history fs-1 text-warning mb-3"></i>
-          <h5 class="card-title">Predictive Optimization</h5>
-          <p class="card-text">Leverages past performance logs to estimate training time, allowing for proactive resource allocation and scheduling.</p>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <hr class="my-5">
-
-  <h2 class="text-center mb-4">Quick Start</h2>
-  <p class="text-center lead mb-4">Get TrainPilot running in minutes to start optimizing your deep learning pipelines.</p>
-
-  <div class="text-center p-4 bg-light rounded shadow-sm">
-    <h4 class="mb-3">Installation</h4>
-    <pre><code>pip install trainpilot-agent</code></pre>
-    <p class="mt-3">Then, consult our <a href="/getting_started.md">Getting Started Guide</a> for configuration details.</p>
-  </div>
-
-</div>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Profiles</strong> the job: <code>profile_workload()</code> returns a profile for one of three named models (<code>small_cnn</code>, <code>large_dense</code>, <code>sequential_model</code>) from a fixed table, or a rough one computed from the config you pass.</li>
+<li><strong>Observes</strong> the hardware: <code>train_orchestrated.py</code> records whether the <code>ane_trainer</code> package can be imported (treated as "the ANE is available") and the CPU load read with <code>psutil</code>. It does not query the machine for a Neural Engine.</li>
+<li><strong>Thinks</strong>: <code>select_backend()</code> applies five rules in order and returns a backend with a confidence.</li>
+<li><strong>Acts</strong>: <code>TrainingEnvironment.execute_training()</code> trains a 784-128-10 network on your arrays for one epoch, whatever model you named.</li>
+</ul>
+<p><code>predict_performance()</code> returns a time from a formula, not a measurement. See <a href="architecture/">Architecture</a> for the rules and the formula.</p>
+<h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
+<p>Run it from a clone; see <a href="getting-started/installation/">Installation</a> and the <a href="getting-started/quick-start/">Quick Start</a>.</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Automate-Capture/train-pilot.git
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>train-pilot
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>numpy<span class="w"> </span>torch<span class="w"> </span>psutil
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>train_orchestrated.py<span class="w"> </span>--model<span class="w"> </span>small_cnn<span class="w"> </span>--dataset<span class="w"> </span>./test_data_setup
+</code></pre></div>
 
 
 

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardware-aware agent to orchestrate and optimize NN training workloads.">
+        <meta name="description" content="Rule-based agent that chooses the ANE or CPU backend for a described neural-network training job.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trainpilot-api-reference" class="md-skip">
+        <a href="#api-reference" class="md-skip">
           Skip to content
         </a>
       
@@ -623,86 +623,35 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#hardware_orchestratorpy" class="md-nav__link">
+  <a href="#hardwareorchestrator-hardware_orchestratorpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧠 hardware_orchestrator.py
+        HardwareOrchestrator (hardware_orchestrator.py)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="🧠 hardware_orchestrator.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#reasoningagent-class" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ReasoningAgent Class
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
+  <a href="#trainingenvironment-train_orchestratedpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧪 tests/__init__.py
+        TrainingEnvironment (train_orchestrated.py)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="🧪 tests/__init__.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#test-suite-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Test Suite Functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#train_orchestratedpy" class="md-nav__link">
+  <a href="#command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 train_orchestrated.py
+        Command line
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="🚀 train_orchestrated.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#trainingorchestrator-class" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        TrainingOrchestrator Class
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -795,86 +744,35 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#hardware_orchestratorpy" class="md-nav__link">
+  <a href="#hardwareorchestrator-hardware_orchestratorpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧠 hardware_orchestrator.py
+        HardwareOrchestrator (hardware_orchestrator.py)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="🧠 hardware_orchestrator.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#reasoningagent-class" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ReasoningAgent Class
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
+  <a href="#trainingenvironment-train_orchestratedpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧪 tests/__init__.py
+        TrainingEnvironment (train_orchestrated.py)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="🧪 tests/__init__.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#test-suite-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Test Suite Functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#train_orchestratedpy" class="md-nav__link">
+  <a href="#command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 train_orchestrated.py
+        Command line
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="🚀 train_orchestrated.py">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#trainingorchestrator-class" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        TrainingOrchestrator Class
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -898,136 +796,44 @@
   
 
 
-<h1 id="trainpilot-api-reference">TrainPilot API Reference<a class="headerlink" href="#trainpilot-api-reference" title="Permanent link">&para;</a></h1>
-<p>TrainPilot is a system designed to intelligently orchestrate machine learning training jobs by dynamically selecting the optimal hardware backend (ANE or CPU) based on workload characteristics and real-time system metrics.</p>
-<hr />
-<h2 id="hardware_orchestratorpy">🧠 <code>hardware_orchestrator.py</code><a class="headerlink" href="#hardware_orchestratorpy" title="Permanent link">&para;</a></h2>
-<p>This module contains the core logic for the <code>ReasoningAgent</code>, which analyzes training requirements and system state to decide the best execution path.</p>
-<h3 id="reasoningagent-class"><code>ReasoningAgent</code> Class<a class="headerlink" href="#reasoningagent-class" title="Permanent link">&para;</a></h3>
-<p>Manages the decision-making process for hardware selection.</p>
-<p><strong>Signature:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">ReasoningAgent</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span> <span class="o">...</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">profile_workload</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_architecture</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">dataset_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span> <span class="o">...</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict_performance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workload_profile</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">current_utilization</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">select_backend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workload_profile</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">current_utilization</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
-</code></pre></div></p>
-<p><strong>Description:</strong>
-The central intelligence of TrainPilot. It ingests workload definitions and system telemetry to predict training efficiency and select either the specialized ANE hardware or the general-purpose CPU.</p>
-<p><strong>Methods:</strong></p>
+<h1 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+<p>Both classes are imported from the top level of a clone: <code>from hardware_orchestrator import HardwareOrchestrator</code> and <code>from train_orchestrated import TrainingEnvironment</code>.</p>
+<h2 id="hardwareorchestrator-hardware_orchestratorpy"><code>HardwareOrchestrator</code> (<code>hardware_orchestrator.py</code>)<a class="headerlink" href="#hardwareorchestrator-hardware_orchestratorpy" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">HardwareOrchestrator</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">profile_workload</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">dataset_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span> <span class="o">...</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hardware_state</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">workload_profile</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">think</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict_performance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">select_backend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">hardware_state</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span> <span class="o">...</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">act</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">environment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span> <span class="o">...</span>
+</code></pre></div>
 <ul>
-<li>
-<p><strong><code>__init__(self, config: dict)</code></strong></p>
+<li><strong><code>profile_workload(model_config, dataset_size)</code></strong>: returns a dict with <code>params</code>, <code>layers</code>, <code>has_conv</code>, <code>has_rnn</code>, <code>depth</code>, <code>avg_layer_size</code>. <code>model_config</code> has <code>name</code>, <code>layers</code>, <code>has_conv</code>, <code>has_rnn</code>. A name of <code>small_cnn</code>, <code>large_dense</code> or <code>sequential_model</code> is looked up in a fixed table; other names are profiled roughly from the config. <code>dataset_size</code> is not used.</li>
+</ul>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">profile_workload</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"small_cnn"</span><span class="p">,</span> <span class="s2">"layers"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"has_conv"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"has_rnn"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span> <span class="mi">10000</span><span class="p">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># {'params': 50000, 'layers': 3, 'has_conv': True, 'has_rnn': False, 'depth': 5, 'avg_layer_size': 1000}</span>
+</code></pre></div>
 <ul>
-<li><strong>Description:</strong> Initializes the agent with configuration parameters (e.g., performance thresholds, hardware limits).</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">ReasoningAgent</span><span class="p">({</span><span class="s2">&quot;ane_threshold&quot;</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span> <span class="s2">&quot;cpu_fallback_time&quot;</span><span class="p">:</span> <span class="mf">120.0</span><span class="p">})</span>
-</code></pre></div></li>
+<li><strong><code>observe(hardware_state, workload_profile)</code></strong>: stores them for <code>think()</code>. <code>hardware_state</code> has <code>ane_available</code>, <code>cpu_utilization</code> and <code>timestamp</code>.</li>
+<li><strong><code>think()</code></strong>: returns <code>"ane"</code> or <code>"cpu"</code> from the stored observation, <code>"cpu"</code> if there is none.</li>
+<li><strong><code>select_backend(profile, hardware_state)</code></strong>: returns <code>(backend, confidence)</code> from five rules in order; the rules are listed in <a href="../architecture/">Architecture</a>.</li>
 </ul>
-</li>
-<li>
-<p><strong><code>profile_workload(self, model_architecture: dict, dataset_size: int) -&gt; dict</code></strong></p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">agent</span><span class="o">.</span><span class="n">select_backend</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="p">{</span><span class="s2">"ane_available"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"cpu_utilization"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">})</span>   <span class="c1"># ('ane', 0.85)</span>
+</code></pre></div>
 <ul>
-<li><strong>Description:</strong> Analyzes the provided model structure and dataset size to extract complexity metrics (e.g., FLOPs, parameter count, data throughput requirements).</li>
-<li><strong>Returns:</strong> A dictionary containing workload metrics.</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">cnn_profile</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">profile_workload</span><span class="p">(</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">model_architecture</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;layers&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">&quot;params&quot;</span><span class="p">:</span> <span class="mi">100000</span><span class="p">},</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">dataset_size</span><span class="o">=</span><span class="mi">5000</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># cnn_profile might look like: {&#39;flops&#39;: 5e8, &#39;complexity_score&#39;: 0.6}</span>
-</code></pre></div></li>
+<li><strong><code>predict_performance(profile, backend)</code></strong>: a time in seconds from a fixed formula, not a measurement. It does not use the hardware load or the dataset size.</li>
+<li><strong><code>act(action, environment)</code></strong>: calls <code>environment.execute_training(backend=action, workload_profile=...)</code> and returns its dict (<code>status</code>, <code>backend</code>, <code>execution_time</code>, <code>message</code>), or a failure dict if it raises.</li>
 </ul>
-</li>
-<li>
-<p><strong><code>predict_performance(self, workload_profile: dict, current_utilization: dict) -&gt; float</code></strong></p>
+<h2 id="trainingenvironment-train_orchestratedpy"><code>TrainingEnvironment</code> (<code>train_orchestrated.py</code>)<a class="headerlink" href="#trainingenvironment-train_orchestratedpy" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Description:</strong> Estimates the total training time (in seconds) based on the workload profile and the current utilization of available hardware (ANE/CPU).</li>
-<li><strong>Parameters:</strong><ul>
-<li><code>workload_profile</code>: Output from <code>profile_workload()</code>.</li>
-<li><code>current_utilization</code>: Dictionary containing current ANE/CPU utilization (e.g., <code>{'ane_util': 0.9, 'cpu_util': 0.3}</code>).</li>
+<li><strong><code>TrainingEnvironment(X_train, y_train, model_config)</code></strong>: holds the arrays and the config. It needs NumPy and PyTorch when it trains.</li>
+<li><strong><code>execute_training(backend, workload_profile) -&gt; dict</code></strong>: trains a 784-128-10 network for one epoch (batches of 32, SGD at 0.01) and returns <code>status</code>, <code>backend</code>, <code>execution_time</code>, <code>message</code>. The <code>ane</code> backend calls the <code>ane_trainer</code> package, which falls back to the CPU.</li>
 </ul>
-</li>
-<li><strong>Returns:</strong> Estimated training time in seconds.</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">time_estimate</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">predict_performance</span><span class="p">(</span><span class="n">cnn_profile</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;ane_util&#39;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span> <span class="s1">&#39;cpu_util&#39;</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">})</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Estimated time: </span><span class="si">{</span><span class="n">time_estimate</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-</li>
-<li>
-<p><strong><code>select_backend(self, workload_profile: dict, current_utilization: dict) -&gt; str</code></strong></p>
-<ul>
-<li><strong>Description:</strong> The primary decision function. Compares predicted performance against configured thresholds to decide between <code>'ANE'</code> or <code>'CPU'</code>.</li>
-<li><strong>Returns:</strong> A string indicating the chosen backend (<code>"ANE"</code> or <code>"CPU"</code>).</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">select_backend</span><span class="p">(</span><span class="n">cnn_profile</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;ane_util&#39;</span><span class="p">:</span> <span class="mf">0.95</span><span class="p">,</span> <span class="s1">&#39;cpu_util&#39;</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">})</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Selected backend: </span><span class="si">{</span><span class="n">backend</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-</li>
-</ul>
-<hr />
-<h2 id="tests__init__py">🧪 <code>tests/__init__.py</code><a class="headerlink" href="#tests__init__py" title="Permanent link">&para;</a></h2>
-<p>This module serves as the entry point for the testing suite, ensuring that the core components of TrainPilot meet the specified success criteria.</p>
-<h3 id="test-suite-functions">Test Suite Functions<a class="headerlink" href="#test-suite-functions" title="Permanent link">&para;</a></h3>
-<p><strong>Signature:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_all_tests</span><span class="p">():</span> <span class="o">...</span>
-</code></pre></div></p>
-<p><strong>Description:</strong>
-Executes a comprehensive battery of tests to validate the <code>ReasoningAgent</code>'s ability to correctly route workloads under various conditions.</p>
-<p><strong>Example Usage:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tests</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_all_tests</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Execute the entire test suite</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">run_all_tests</span><span class="p">()</span>
-</code></pre></div></p>
-<hr />
-<h2 id="train_orchestratedpy">🚀 <code>train_orchestrated.py</code><a class="headerlink" href="#train_orchestratedpy" title="Permanent link">&para;</a></h2>
-<p>This module acts as the high-level controller, utilizing the <code>ReasoningAgent</code> to manage the lifecycle of a training job, including invoking the appropriate backend trainer.</p>
-<h3 id="trainingorchestrator-class"><code>TrainingOrchestrator</code> Class<a class="headerlink" href="#trainingorchestrator-class" title="Permanent link">&para;</a></h3>
-<p>Manages the end-to-end training workflow.</p>
-<p><strong>Signature:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">TrainingOrchestrator</span><span class="p">:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent</span><span class="p">:</span> <span class="n">ReasoningAgent</span><span class="p">):</span> <span class="o">...</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">execute_training_job</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">job_spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span> <span class="o">...</span>
-</code></pre></div></p>
-<p><strong>Description:</strong>
-Takes a high-level job specification, passes it to the <code>ReasoningAgent</code> for backend selection, and then invokes the corresponding trainer (<code>ane_trainer</code> or CPU fallback).</p>
-<p><strong>Methods:</strong></p>
-<ul>
-<li>
-<p><strong><code>__init__(self, agent: ReasoningAgent)</code></strong></p>
-<ul>
-<li><strong>Description:</strong> Initializes the orchestrator, requiring an already configured <code>ReasoningAgent</code>.</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hardware_orchestrator</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReasoningAgent</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">ReasoningAgent</span><span class="p">({</span><span class="o">...</span><span class="p">})</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">orchestrator</span> <span class="o">=</span> <span class="n">TrainingOrchestrator</span><span class="p">(</span><span class="n">agent</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-</li>
-<li>
-<p><strong><code>execute_training_job(self, job_spec: dict) -&gt; dict</code></strong></p>
-<ul>
-<li><strong>Description:</strong> The main execution pipeline. It profiles the job, selects the hardware, and runs the training.</li>
-<li><strong>Parameters:</strong><ul>
-<li><code>job_spec</code>: A dictionary containing <code>model_architecture</code>, <code>dataset_size</code>, and initial system metrics.</li>
-</ul>
-</li>
-<li><strong>Returns:</strong> A summary dictionary of the training run (e.g., <code>{'status': 'SUCCESS', 'backend_used': 'ANE', 'duration': 350.5}</code>).</li>
-<li><strong>Example Usage:</strong>
-    <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">job</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="s2">&quot;model_architecture&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;layers&quot;</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">&quot;params&quot;</span><span class="p">:</span> <span class="mi">500000</span><span class="p">},</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="s2">&quot;dataset_size&quot;</span><span class="p">:</span> <span class="mi">100000</span><span class="p">,</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="s2">&quot;initial_metrics&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;ane_util&#39;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s1">&#39;cpu_util&#39;</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="p">}</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">results</span> <span class="o">=</span> <span class="n">orchestrator</span><span class="o">.</span><span class="n">execute_training_job</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
-</code></pre></div></li>
-</ul>
-</li>
-</ul>
+<h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>train_orchestrated.py<span class="w"> </span>--model<span class="w"> </span><span class="o">{</span>small_cnn<span class="p">|</span>large_dense<span class="p">|</span>sequential_model<span class="o">}</span><span class="w"> </span>--dataset<span class="w"> </span>&lt;folder<span class="w"> </span>with<span class="w"> </span>X_train.npy<span class="w"> </span>and<span class="w"> </span>y_train.npy&gt;
+</code></pre></div>
+<p>Exit code 0 on success, 1 on failure.</p>
 
 
 
