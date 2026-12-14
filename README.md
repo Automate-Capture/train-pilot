@@ -80,6 +80,8 @@ print(agent.predict_performance(profile, "ane"), agent.predict_performance(profi
 
 The project's paper (`paper/TrainPilot-Young2026.pdf`, source `paper/main.tex`) reported an average speedup of 24.5% over random backend selection; the corrected paper no longer does. In the repository that figure came from the formula above: `tests/test_integration.py` (`TestSpeedupCalculationAC22`) computes the speedup from `predict_performance()` for both backends. It is not a comparison of timed training runs, and no results file is recorded. The tests in `tests/` check the profile, the rules and the formula; run them with `pip install pytest` and `pytest tests/`.
 
+The test suite has 272 tests; 266 pass and 6 fail (run on 14 December 2026). The 6 are in `tests/test_predict_performance.py` and expect other constants for a model with no convolutions and no recurrent part (1.0 on `ane`, 0.95 on `cpu`) than the formula above uses (0.8 and 1.0). Nobody has decided which is right, so the README follows the code.
+
 ## API Reference
 
 ### `HardwareOrchestrator`

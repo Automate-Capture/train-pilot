@@ -16,6 +16,8 @@ pip install -e ".[dev]"
 pytest tests/
 ```
 
+Of the 272 tests, 266 pass and 6 fail (run on 14 December 2026). The 6 are in `tests/test_predict_performance.py`: they expect other constants for a model with no convolutions and no recurrent part (1.0 on `ane` and 0.95 on `cpu`) than `predict_performance()` uses (0.8 and 1.0). This page and the README describe the code.
+
 ## Code Style
 
 - Follow PEP 8 conventions
