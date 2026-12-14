@@ -1,6 +1,6 @@
 site_name: TrainPilot
 site_url: https://automate-capture.github.io/train-pilot/
-site_description: "Hardware-aware agent to orchestrate and optimize NN training workloads."
+site_description: "Rule-based agent that chooses the ANE or CPU backend for a described neural-network training job."
 site_author: Andrew Young
 repo_url: https://github.com/Automate-Capture/train-pilot
 repo_name: Automate-Capture/train-pilot

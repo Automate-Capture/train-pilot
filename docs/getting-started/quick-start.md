@@ -1,120 +1,56 @@
-# 🚂 TrainPilot Quick Start Guide
+# Quick Start
 
-TrainPilot is a system designed to intelligently manage and orchestrate neural network training workloads by dynamically selecting the optimal hardware backend (e.g., ANE or CPU) based on workload characteristics and current system utilization.
+TrainPilot chooses between the `ane` and `cpu` backends for a described training job. Run the commands below from the root of a clone (see [Installation](installation.md)).
 
-This guide focuses on setting up and using the core logic within `hardware_orchestrator.py`.
-
-## Prerequisites
-
-Ensure you have the `train_pilot` package installed:
+## Command line
 
 ```bash
-pip install train_pilot
+python train_orchestrated.py --model small_cnn --dataset ./test_data_setup
 ```
 
-## Core Concept: The ReasoningAgent
+`--model` is one of `small_cnn`, `large_dense`, `sequential_model`. `--dataset` is a folder with `X_train.npy` and `y_train.npy`; `test_data_setup/` holds a 100-sample set of shape `(100, 28, 28)`. The program logs the profile, the hardware state, the chosen backend, the predicted times and the result, and exits 0 on success and 1 on failure. On a machine without `ane_trainer` it logs `ANE available: False` and `Selected backend: cpu`.
 
-The heart of TrainPilot is the `ReasoningAgent` located in `hardware_orchestrator.py`. This agent acts as the decision-maker. It ingests system telemetry (utilization, dataset size, model specs) and uses internal logic to predict the best training path.
+## From Python
 
-**Key Responsibilities:**
-1. **Profiling:** Analyzing the input workload (model architecture, dataset) to derive complexity metrics.
-2. **Prediction:** Estimating the required training time and resource needs.
-3. **Selection:** Deciding whether to invoke the high-performance `ane_trainer` or fall back to the standard CPU training path.
-
-## Getting Started: Usage Examples
-
-The following examples demonstrate how to instantiate and use the `ReasoningAgent` to make training decisions for different scenarios.
-
-### Example 1: Small, Simple Workload (Likely CPU Friendly)
-
-For a small Convolutional Neural Network (CNN) on a modest dataset, the agent might determine that the overhead of setting up the ANE is not worth the marginal gain, opting for CPU training.
+The class is `HardwareOrchestrator` (there is no `ReasoningAgent` class).
 
 ```python
-from train_pilot.hardware_orchestrator import ReasoningAgent
+import time
 
-# 1. Initialize the Agent
-agent = ReasoningAgent()
+import numpy as np
 
-# 2. Define the workload profile
-workload_small_cnn = {
-    "model_architecture": "SmallCNN_V1",
-    "dataset_size": 10000,  # Small dataset
-    "current_utilization": {"ANE": 0.2, "CPU": 0.4}, # Low utilization
-    "past_performance_logs": []
-}
+from hardware_orchestrator import HardwareOrchestrator
+from train_orchestrated import TrainingEnvironment
 
-# 3. Profile and Select Backend
-print("--- Running Small CNN Workload Test ---")
-profile = agent.profile_workload(workload_small_cnn)
-print(f"Profiled Metrics: {profile}")
+model_config = {"name": "small_cnn", "layers": 3, "has_conv": True, "has_rnn": False}
+X_train = np.random.rand(100, 28, 28)
+y_train = np.random.randint(0, 10, 100)
 
-backend = agent.select_backend(workload_small_cnn, profile)
-print(f"Decision: Recommended backend is {backend}")
+agent = HardwareOrchestrator()
+environment = TrainingEnvironment(X_train, y_train, model_config)
 
-# Expected Output: 'CPU' or 'ANE' depending on internal thresholds
+profile = agent.profile_workload(model_config, 100)
+hw_state = {"ane_available": False, "cpu_utilization": 0.3, "timestamp": time.time()}
+agent.observe(hw_state, profile)
+backend = agent.think()                      # "cpu": the first rule sends everything to the CPU when the ANE is unavailable
+
+result = agent.act(backend, environment)     # trains one epoch (needs NumPy and PyTorch)
+print(result["message"])                     # "Training completed on CPU in N.NNs"
+
+# With ane_available True the same profile selects the ane backend (confidence 0.85):
+print(agent.select_backend(profile, {"ane_available": True, "cpu_utilization": 0.3}))
+print(agent.predict_performance(profile, "ane"), agent.predict_performance(profile, "cpu"))
 ```
 
-### Example 2: Large, Complex Workload (ANE Candidate)
+The last line prints the formula's predicted times, 0.74 s for `ane` and 1.86 s for `cpu` for `small_cnn` (see [Architecture](../architecture.md)). They are not measured times.
 
-For a large Transformer model with a massive dataset, the agent should strongly favor the ANE backend to meet performance goals.
+## Methods
 
-```python
-from train_pilot.hardware_orchestrator import ReasoningAgent
-
-agent = ReasoningAgent()
-
-# Define a demanding workload
-workload_large_transformer = {
-    "model_architecture": "LargeTransformer_BERT_XL",
-    "dataset_size": 500000, # Large dataset
-    "current_utilization": {"ANE": 0.8, "CPU": 0.9}, # High utilization (but ANE is still better)
-    "past_performance_logs": [{"time_taken": 3600, "backend": "CPU"}]
-}
-
-# Profile and Select Backend
-print("\n--- Running Large Transformer Workload Test ---")
-profile = agent.profile_workload(workload_large_transformer)
-print(f"Profiled Metrics: {profile}")
-
-backend = agent.select_backend(workload_large_transformer, profile)
-print(f"Decision: Recommended backend is {backend}")
-
-# If the agent predicts significant time savings, it should select 'ANE'
-```
-
-### Example 3: Dynamic Fallback Scenario
-
-This example simulates a scenario where the agent initially favors ANE, but due to extremely high current ANE utilization, it intelligently falls back to CPU training to prevent queuing delays.
-
-```python
-from train_pilot.hardware_orchestrator import ReasoningAgent
-
-agent = ReasoningAgent()
-
-# Define a workload that is inherently ANE-suitable, but system is saturated
-workload_high_demand = {
-    "model_architecture": "DeepResNet_V3",
-    "dataset_size": 150000,
-    "current_utilization": {"ANE": 0.98, "CPU": 0.3}, # ANE is nearly maxed out
-    "past_performance_logs": []
-}
-
-# Profile and Select Backend
-print("\n--- Running High Demand Fallback Test ---")
-profile = agent.profile_workload(workload_high_demand)
-print(f"Profiled Metrics: {profile}")
-
-backend = agent.select_backend(workload_high_demand, profile)
-print(f"Decision: Recommended backend is {backend}")
-
-# Success Criteria Check: The agent should detect the high ANE utilization 
-# and choose 'CPU' to maintain throughput, even if ANE is theoretically faster.
-```
-
-## Summary of Key Functions
-
-| Function | Module | Purpose | Input | Output |
-| :--- | :--- | :--- | :--- | :--- |
-| `profile_workload()` | `hardware_orchestrator.py` | Extracts complexity metrics (e.g., FLOPs, parameter count) from the model architecture. | Workload Dictionary | Profile Dictionary |
-| `predict_performance()` | `hardware_orchestrator.py` | Estimates training duration based on workload profile and current hardware load. | Workload & Profile | Estimated Time (seconds) |
-| `select_backend()` | `hardware_orchestrator.py` | The final decision point. Chooses 'ANE' or 'CPU' based on predictions and utilization thresholds. | Workload & Profile | String ('ANE' or 'CPU') |
+| Method | Purpose | Returns |
+| :--- | :--- | :--- |
+| `profile_workload(model_config, dataset_size)` | Profile from the fixed table or the config | dict |
+| `observe(hardware_state, workload_profile)` | Store an observation | `None` |
+| `think()` | Apply the rules to the stored observation | `"ane"` or `"cpu"` |
+| `select_backend(profile, hardware_state)` | The rules themselves | `(backend, confidence)` |
+| `predict_performance(profile, backend)` | Formula-based time in seconds | float |
+| `act(action, environment)` | Call `environment.execute_training()` | dict |

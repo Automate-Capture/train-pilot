@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your interest in contributing to TrainPilot!
+Contributions are welcome.
 
 ## Development Setup
 

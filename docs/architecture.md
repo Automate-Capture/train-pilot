@@ -1,47 +1,50 @@
-# TrainPilot Architecture
+# Architecture
 
-TrainPilot is a sophisticated training orchestration system designed to intelligently manage and optimize the execution of neural network training jobs. Its core purpose is to dynamically select the most efficient hardware backend—either specialized Accelerated Neural Engine (ANE) hardware or standard CPU—based on a comprehensive analysis of the workload characteristics and current system resource availability. This intelligent routing minimizes training time and maximizes hardware utilization.
-
-## System Diagram
-
-The following diagram illustrates the high-level relationships between the core components of TrainPilot.
+TrainPilot is two modules at the top level of the repository. `hardware_orchestrator.py` holds `HardwareOrchestrator`, an observe, think, act loop that uses only the standard library. `train_orchestrated.py` holds the command line, `get_hardware_state()` and `TrainingEnvironment`.
 
 ```mermaid
 graph TD
-    A[User Input/Job Request] --> B(train_orchestrated.py);
-    B --> C{ReasoningAgent};
-    C --> D[hardware_orchestrator.py];
-    D --> E[ANE Trainer Interface];
-    D --> F[CPU Trainer Interface];
-    C --> G[Performance Logs];
-    C --> H[System Metrics (ANE/CPU Utilization)];
-    D --> I[Model Architecture/Dataset Info];
-    E --> J(Training Execution);
-    F --> J;
-    J --> G;
+    A[Command line: --model, --dataset] --> B[train_orchestrated.py];
+    B --> C[profile_workload];
+    B --> H[get_hardware_state];
+    C --> D[observe / think];
+    H --> D;
+    D --> E[select_backend: five rules];
+    E --> F[act];
+    F --> G[TrainingEnvironment.execute_training];
 ```
 
-## Module Descriptions
-
-### `train_orchestrated.py`
-This serves as the primary entry point and high-level workflow manager for TrainPilot. It receives the initial training job request (specifying model architecture, dataset size, etc.). It initializes the `ReasoningAgent` within the `hardware_orchestrator` and drives the overall training lifecycle: profiling the workload, receiving the backend decision, and initiating the appropriate training execution path.
+## Modules
 
 ### `hardware_orchestrator.py`
-This is the brain of the system, housing the `ReasoningAgent`. The agent is responsible for the decision-making logic. It consumes various inputs—model complexity, dataset size, real-time utilization data, and historical performance logs—to make an informed choice. Its key responsibilities include:
-*   **`profile_workload()`**: Analyzes the input model architecture and dataset to extract quantifiable complexity metrics (e.g., FLOPs, parameter count).
-*   **`predict_performance()`**: Uses historical data and current metrics to estimate the expected training time on both ANE and CPU.
-*   **`select_backend()`**: Compares the predicted performance and current resource availability to decide whether to invoke the ANE trainer or fall back to CPU training.
 
-### `tests/__init__.py`
-This module contains the testing infrastructure for TrainPilot. It is crucial for validating the correctness of the `ReasoningAgent`'s decision-making process. Tests are specifically designed to verify that the agent correctly routes workloads based on defined success criteria (e.g., correctly routing small CNNs to ANE, large RNNs to CPU, etc.).
+- `profile_workload(model_config, dataset_size)` returns a profile (`params`, `layers`, `has_conv`, `has_rnn`, `depth`, `avg_layer_size`). For `small_cnn`, `large_dense` and `sequential_model` the values come from a fixed table in the code, with `has_conv`, `has_rnn` and `layers` overridable from the config. Any other name gets a rough profile computed from the config.
+- `observe()` stores a hardware state and a profile; `think()` applies `select_backend()` to them (and returns `cpu` if nothing was observed).
+- `select_backend(profile, hardware_state)` returns the first rule that matches:
 
-## Data Flow Explanation
+  | Order | Condition | Backend | Confidence |
+  |---|---|---|---|
+  | 1 | `ane_available` is false | cpu | 1.0 |
+  | 2 | model has a recurrent part | cpu | 0.95 |
+  | 3 | model has convolutions and CPU use is below 0.5 | ane | 0.85 |
+  | 4 | no convolutions, not recurrent, CPU use below 0.3 | ane | 0.7 |
+  | 5 | anything else | cpu | 0.8 |
 
-The data flow in TrainPilot follows a sequential decision-making pattern:
+- `predict_performance(profile, backend)` is a formula, not a measurement and not a model fitted to logs: a base time of `(log2(params) + layers) / 10` seconds, multiplied by 1.8 for a recurrent model on `ane`, 0.4 for a convolutional model on `ane`, 0.8 for any other model on `ane`, and 1.0 on `cpu`. It ignores the dataset size and the hardware load. For `small_cnn` it gives 0.74 s on `ane` and 1.86 s on `cpu`.
+- `act(action, environment)` calls `environment.execute_training()` and returns its result, or a failure dict if it raises.
 
-1.  **Initialization:** `train_orchestrated.py` receives the raw training job parameters (Model Architecture, Dataset Size).
-2.  **Profiling:** These parameters are passed to the `ReasoningAgent` within `hardware_orchestrator.py`, which executes `profile_workload()` to generate complexity metrics.
-3.  **Observation & Prediction:** The Agent gathers real-time data (ANE/CPU utilization) and historical data (Performance Logs). It then uses these observations to execute `predict_performance()`, generating time estimates for both potential backends.
-4.  **Decision Making:** Based on the predictions and current constraints, the Agent calls `select_backend()`, outputting a definitive choice (ANE or CPU).
-5.  **Execution:** `train_orchestrated.py` receives this decision and delegates the training job to the corresponding backend interface (ANE Trainer or CPU Trainer).
-6.  **Feedback Loop:** As training progresses, performance metrics are captured and fed back into the **Performance Logs**, enriching the data available for future iterations of the `ReasoningAgent`.
+### `train_orchestrated.py`
+
+- `get_hardware_state()` records whether `ane_trainer` can be imported and the CPU load from `psutil`. It does not query for a Neural Engine.
+- `TrainingEnvironment.execute_training()` trains a 784-128-10 network on the arrays you give it for one epoch (batches of 32, SGD at 0.01), whatever model you named. The `ane` backend calls the `ane_trainer` package, which itself falls back to the CPU.
+- `main()` runs profile, observe, think, predict and act, and exits 0 or 1.
+
+## What is not built
+
+- The agent keeps no performance log and learns nothing from past runs; there is no feedback loop and no reinforcement learning.
+- No model's FLOPs, memory access or data loading time are computed.
+- No timed training run on real hardware is recorded in the repository.
+
+## Tests
+
+`tests/` checks the profiles, the rules and the formula. Run `pytest tests/`. `TestSpeedupCalculationAC22` in `tests/test_integration.py` computes a speedup from `predict_performance()`, that is, from the formula above.

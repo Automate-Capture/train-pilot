@@ -1,138 +1,47 @@
-# TrainPilot API Reference
+# API Reference
 
-TrainPilot is a system designed to intelligently orchestrate machine learning training jobs by dynamically selecting the optimal hardware backend (ANE or CPU) based on workload characteristics and real-time system metrics.
+Both classes are imported from the top level of a clone: `from hardware_orchestrator import HardwareOrchestrator` and `from train_orchestrated import TrainingEnvironment`.
 
----
+## `HardwareOrchestrator` (`hardware_orchestrator.py`)
 
-## 🧠 `hardware_orchestrator.py`
-
-This module contains the core logic for the `ReasoningAgent`, which analyzes training requirements and system state to decide the best execution path.
-
-### `ReasoningAgent` Class
-
-Manages the decision-making process for hardware selection.
-
-**Signature:**
 ```python
-class ReasoningAgent:
-    def __init__(self, config: dict): ...
-    def profile_workload(self, model_architecture: dict, dataset_size: int) -> dict: ...
-    def predict_performance(self, workload_profile: dict, current_utilization: dict) -> float: ...
-    def select_backend(self, workload_profile: dict, current_utilization: dict) -> str: ...
+class HardwareOrchestrator:
+    def __init__(self): ...
+    def profile_workload(self, model_config: dict, dataset_size: int) -> dict: ...
+    def observe(self, hardware_state: dict, workload_profile: dict) -> None: ...
+    def think(self) -> str: ...
+    def predict_performance(self, profile: dict, backend: str) -> float: ...
+    def select_backend(self, profile: dict, hardware_state: dict) -> tuple: ...
+    def act(self, action: str, environment) -> dict: ...
 ```
 
-**Description:**
-The central intelligence of TrainPilot. It ingests workload definitions and system telemetry to predict training efficiency and select either the specialized ANE hardware or the general-purpose CPU.
+- **`profile_workload(model_config, dataset_size)`**: returns a dict with `params`, `layers`, `has_conv`, `has_rnn`, `depth`, `avg_layer_size`. `model_config` has `name`, `layers`, `has_conv`, `has_rnn`. A name of `small_cnn`, `large_dense` or `sequential_model` is looked up in a fixed table; other names are profiled roughly from the config. `dataset_size` is not used.
 
-**Methods:**
+  ```python
+  profile = agent.profile_workload({"name": "small_cnn", "layers": 3, "has_conv": True, "has_rnn": False}, 10000)
+  # {'params': 50000, 'layers': 3, 'has_conv': True, 'has_rnn': False, 'depth': 5, 'avg_layer_size': 1000}
+  ```
 
-*   **`__init__(self, config: dict)`**
-    *   **Description:** Initializes the agent with configuration parameters (e.g., performance thresholds, hardware limits).
-    *   **Example Usage:**
-        ```python
-        agent = ReasoningAgent({"ane_threshold": 0.85, "cpu_fallback_time": 120.0})
-        ```
+- **`observe(hardware_state, workload_profile)`**: stores them for `think()`. `hardware_state` has `ane_available`, `cpu_utilization` and `timestamp`.
+- **`think()`**: returns `"ane"` or `"cpu"` from the stored observation, `"cpu"` if there is none.
+- **`select_backend(profile, hardware_state)`**: returns `(backend, confidence)` from five rules in order; the rules are listed in [Architecture](architecture.md).
 
-*   **`profile_workload(self, model_architecture: dict, dataset_size: int) -> dict`**
-    *   **Description:** Analyzes the provided model structure and dataset size to extract complexity metrics (e.g., FLOPs, parameter count, data throughput requirements).
-    *   **Returns:** A dictionary containing workload metrics.
-    *   **Example Usage:**
-        ```python
-        cnn_profile = agent.profile_workload(
-            model_architecture={"layers": 5, "params": 100000},
-            dataset_size=5000
-        )
-        # cnn_profile might look like: {'flops': 5e8, 'complexity_score': 0.6}
-        ```
+  ```python
+  agent.select_backend(profile, {"ane_available": True, "cpu_utilization": 0.3})   # ('ane', 0.85)
+  ```
 
-*   **`predict_performance(self, workload_profile: dict, current_utilization: dict) -> float`**
-    *   **Description:** Estimates the total training time (in seconds) based on the workload profile and the current utilization of available hardware (ANE/CPU).
-    *   **Parameters:**
-        *   `workload_profile`: Output from `profile_workload()`.
-        *   `current_utilization`: Dictionary containing current ANE/CPU utilization (e.g., `{'ane_util': 0.9, 'cpu_util': 0.3}`).
-    *   **Returns:** Estimated training time in seconds.
-    *   **Example Usage:**
-        ```python
-        time_estimate = agent.predict_performance(cnn_profile, {'ane_util': 0.8, 'cpu_util': 0.2})
-        print(f"Estimated time: {time_estimate}s")
-        ```
+- **`predict_performance(profile, backend)`**: a time in seconds from a fixed formula, not a measurement. It does not use the hardware load or the dataset size.
+- **`act(action, environment)`**: calls `environment.execute_training(backend=action, workload_profile=...)` and returns its dict (`status`, `backend`, `execution_time`, `message`), or a failure dict if it raises.
 
-*   **`select_backend(self, workload_profile: dict, current_utilization: dict) -> str`**
-    *   **Description:** The primary decision function. Compares predicted performance against configured thresholds to decide between `'ANE'` or `'CPU'`.
-    *   **Returns:** A string indicating the chosen backend (`"ANE"` or `"CPU"`).
-    *   **Example Usage:**
-        ```python
-        backend = agent.select_backend(cnn_profile, {'ane_util': 0.95, 'cpu_util': 0.1})
-        print(f"Selected backend: {backend}")
-        ```
+## `TrainingEnvironment` (`train_orchestrated.py`)
 
----
+- **`TrainingEnvironment(X_train, y_train, model_config)`**: holds the arrays and the config. It needs NumPy and PyTorch when it trains.
+- **`execute_training(backend, workload_profile) -> dict`**: trains a 784-128-10 network for one epoch (batches of 32, SGD at 0.01) and returns `status`, `backend`, `execution_time`, `message`. The `ane` backend calls the `ane_trainer` package, which falls back to the CPU.
 
-## 🧪 `tests/__init__.py`
+## Command line
 
-This module serves as the entry point for the testing suite, ensuring that the core components of TrainPilot meet the specified success criteria.
-
-### Test Suite Functions
-
-**Signature:**
-```python
-def run_all_tests(): ...
+```bash
+python train_orchestrated.py --model {small_cnn|large_dense|sequential_model} --dataset <folder with X_train.npy and y_train.npy>
 ```
 
-**Description:**
-Executes a comprehensive battery of tests to validate the `ReasoningAgent`'s ability to correctly route workloads under various conditions.
-
-**Example Usage:**
-```python
-from tests import run_all_tests
-
-# Execute the entire test suite
-run_all_tests()
-```
-
----
-
-## 🚀 `train_orchestrated.py`
-
-This module acts as the high-level controller, utilizing the `ReasoningAgent` to manage the lifecycle of a training job, including invoking the appropriate backend trainer.
-
-### `TrainingOrchestrator` Class
-
-Manages the end-to-end training workflow.
-
-**Signature:**
-```python
-class TrainingOrchestrator:
-    def __init__(self, agent: ReasoningAgent): ...
-    def execute_training_job(self, job_spec: dict) -> dict: ...
-```
-
-**Description:**
-Takes a high-level job specification, passes it to the `ReasoningAgent` for backend selection, and then invokes the corresponding trainer (`ane_trainer` or CPU fallback).
-
-**Methods:**
-
-*   **`__init__(self, agent: ReasoningAgent)`**
-    *   **Description:** Initializes the orchestrator, requiring an already configured `ReasoningAgent`.
-    *   **Example Usage:**
-        ```python
-        from hardware_orchestrator import ReasoningAgent
-        agent = ReasoningAgent({...})
-        orchestrator = TrainingOrchestrator(agent)
-        ```
-
-*   **`execute_training_job(self, job_spec: dict) -> dict`**
-    *   **Description:** The main execution pipeline. It profiles the job, selects the hardware, and runs the training.
-    *   **Parameters:**
-        *   `job_spec`: A dictionary containing `model_architecture`, `dataset_size`, and initial system metrics.
-    *   **Returns:** A summary dictionary of the training run (e.g., `{'status': 'SUCCESS', 'backend_used': 'ANE', 'duration': 350.5}`).
-    *   **Example Usage:**
-        ```python
-        job = {
-            "model_architecture": {"layers": 10, "params": 500000},
-            "dataset_size": 100000,
-            "initial_metrics": {'ane_util': 0.5, 'cpu_util': 0.1}
-        }
-        results = orchestrator.execute_training_job(job)
-        print(results)
-        ```
+Exit code 0 on success, 1 on failure.

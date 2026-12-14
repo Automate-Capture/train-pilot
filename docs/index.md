@@ -1,65 +1,26 @@
 # TrainPilot
 
-<div class="hero">
-  <div class="container">
-    <h1 class="display-1 text-center">TrainPilot</h1>
-    <p class="lead text-center mt-3">Hardware-aware agent to orchestrate and optimize NN training workloads.</p>
-    <div class="d-flex justify-content-center mt-4">
-      <a href="/getting_started.md" class="btn btn-primary btn-lg me-3">🚀 Get Started</a>
-      <a href="#features" class="btn btn-outline-secondary btn-lg">✨ Learn More</a>
-    </div>
-  </div>
-</div>
+TrainPilot is a small rule-based agent that chooses, for a described neural-network training job, whether to run it on the Apple Neural Engine (`ane`) or on the CPU (`cpu`).
 
-<div class="container my-5">
+!!! note "Status"
+    An experimental implementation, run from a clone of the repository. Both backends train the same small network on the CPU; the `ane` one only differs in that it calls the `ane_trainer` package, which itself falls back to the CPU. The routing rules and predicted times are fixed numbers written in the code. No timed run on real hardware is recorded in the repository.
 
-  <h2 id="features" class="text-center mb-5">Key Capabilities</h2>
-  <div class="row g-4">
+## What it does
 
-    <!-- Feature Card 1: Intelligent Orchestration -->
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body text-center">
-          <i class="bi bi-cpu fs-1 text-primary mb-3"></i>
-          <h5 class="card-title">Intelligent Orchestration</h5>
-          <p class="card-text">Our ReasoningAgent dynamically decides between high-performance ANE or efficient CPU training based on real-time system metrics.</p>
-        </div>
-      </div>
-    </div>
+- **Profiles** the job: `profile_workload()` returns a profile for one of three named models (`small_cnn`, `large_dense`, `sequential_model`) from a fixed table, or a rough one computed from the config you pass.
+- **Observes** the hardware: `train_orchestrated.py` records whether the `ane_trainer` package can be imported (treated as "the ANE is available") and the CPU load read with `psutil`. It does not query the machine for a Neural Engine.
+- **Thinks**: `select_backend()` applies five rules in order and returns a backend with a confidence.
+- **Acts**: `TrainingEnvironment.execute_training()` trains a 784-128-10 network on your arrays for one epoch, whatever model you named.
 
-    <!-- Feature Card 2: Deep Workload Profiling -->
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body text-center">
-          <i class="bi bi-graph-up-arrow fs-1 text-success mb-3"></i>
-          <h5 class="card-title">Workload Profiling</h5>
-          <p class="card-text">Accurately extracts model complexity (architecture, dataset size) to predict resource needs before training begins.</p>
-        </div>
-      </div>
-    </div>
+`predict_performance()` returns a time from a formula, not a measurement. See [Architecture](architecture.md) for the rules and the formula.
 
-    <!-- Feature Card 3: Performance Prediction -->
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body text-center">
-          <i class="bi bi-clock-history fs-1 text-warning mb-3"></i>
-          <h5 class="card-title">Predictive Optimization</h5>
-          <p class="card-text">Leverages past performance logs to estimate training time, allowing for proactive resource allocation and scheduling.</p>
-        </div>
-      </div>
-    </div>
+## Try it
 
-  </div>
+Run it from a clone; see [Installation](getting-started/installation.md) and the [Quick Start](getting-started/quick-start.md).
 
-  <hr class="my-5">
-
-  <h2 class="text-center mb-4">Quick Start</h2>
-  <p class="text-center lead mb-4">Get TrainPilot running in minutes to start optimizing your deep learning pipelines.</p>
-
-  <div class="text-center p-4 bg-light rounded shadow-sm">
-    <h4 class="mb-3">Installation</h4>
-    <pre><code>pip install trainpilot-agent</code></pre>
-    <p class="mt-3">Then, consult our <a href="/getting_started.md">Getting Started Guide</a> for configuration details.</p>
-  </div>
-
-</div>
+```bash
+git clone https://github.com/Automate-Capture/train-pilot.git
+cd train-pilot
+pip install numpy torch psutil
+python train_orchestrated.py --model small_cnn --dataset ./test_data_setup
+```

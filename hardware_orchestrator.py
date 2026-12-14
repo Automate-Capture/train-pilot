@@ -1,8 +1,8 @@
 """
 Hardware-Aware Neural Network Training Orchestrator.
 
-Autonomously routes neural network training to optimal backends (ANE or CPU)
-based on workload characteristics and hardware state.
+Rule-based agent that chooses a backend (ANE or CPU) for a neural network
+training job from a workload profile and a hardware state.
 """
 
 import math

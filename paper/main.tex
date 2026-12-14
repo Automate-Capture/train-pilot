@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,natbib,xcolor}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,xcolor}
 \usepackage{fancyhdr,lastpage}
 \pagestyle{fancy}
 \fancyhf{}
@@ -15,98 +15,73 @@
 \maketitle
 
 \begin{abstract}
-The efficient execution of deep learning workloads is critically dependent on matching the computational task to the optimal underlying hardware accelerator. Traditional training pipelines often employ static configurations, failing to adapt to dynamic resource availability or workload characteristics. This paper introduces the TrainPilot system, a Hardware-Aware Agent Training Orchestrator. TrainPilot employs a ReasoningAgent that dynamically observes system telemetry—including model complexity, dataset size, and real-time utilization of the Apple Neural Engine (ANE) and CPU—to make intelligent routing decisions. The agent predicts the performance profile of various workloads and selects the most efficient backend, either the specialized ANE or the general-purpose CPU. We demonstrate that this adaptive orchestration can yield significant speedups over naive routing strategies across diverse model architectures, providing a framework for optimized heterogeneous computing environments.
+TrainPilot is a small rule-based agent that chooses, for a described neural-network training job, whether to run it on the Apple Neural Engine (ANE) or on the CPU. It profiles the job from a fixed table of three named models, records whether the \texttt{ane\_trainer} package can be imported and how busy the CPU is, and applies five fixed rules in order. A separate function returns a predicted training time from a formula whose constants are written in the code. Both backends train the same small network on the CPU, and no timed run on real hardware is recorded. The predicted times are therefore the only performance numbers in this paper, and they are outputs of the formula, not measurements.
 \end{abstract}
 
-\section{Introduction}
-The proliferation of specialized hardware accelerators, such as GPUs and Neural Engines (NEs), has revolutionized deep learning. However, maximizing the performance of these heterogeneous systems remains a complex challenge. Training neural networks involves distinct computational phases—some benefiting immensely from highly parallel matrix multiplication (suited for GPUs/ANE), while others might be bottlenecked by data loading or control flow (better suited for CPUs).
+\section*{Correction (December 2026)}
+An earlier version of this paper reported that the agent achieved an average speedup of $24.5\%$ over random backend selection, with per-model speedups of $28.1\%$, $21.0\%$ and $35.5\%$. Nothing in the repository supports those figures: no timed training run, no random-selection baseline and no results file exists, and the only speedup computation in the code (\texttt{TestSpeedupCalculationAC22} in \texttt{tests/test\_integration.py}) divides two outputs of the prediction formula. The table of speedups has been replaced by the formula's predicted times.
 
-Current industry practice often relies on pre-defined deployment targets or static profiling, which is insufficient for dynamic environments where resource contention or workload drift occurs. The motivation for TrainPilot is to bridge this gap by introducing an intelligent, adaptive layer that sits above the training framework. We aim to build an orchestrator capable of reasoning about the computational demands of a model and the capabilities of the available hardware to minimize training time.
+Other statements were also changed to match the code. The agent does not learn: it keeps no performance log, and uses no reinforcement learning. The prediction function does not use dataset size or hardware utilisation, and the earlier equations for a complexity score $C$ and for $T_{est}$ divided by $(1-U_B)$ do not appear in the code; they have been replaced by the formula that does. Profiling does not compute FLOPs or memory access. Hardware observation does not query for a Neural Engine: it records whether the \texttt{ane\_trainer} package can be imported. The claims that the agent was ``validated'' on three workloads, ``learned'' the models' characteristics, or ``demonstrates'' a robust framework were removed. The two bibliographic entries (\texttt{sklearn}, \texttt{cloud\_sched}) were removed: the file \texttt{references.bib} was never in the repository, a Crossref search for the title and authors of the \texttt{cloud\_sched} entry (``Smith and Doe, 2022'') returned no such work, and the scikit-learn paper does not discuss AutoML or hyperparameter search, the sentence it was cited for.
+
+\section{Introduction}
+The proliferation of specialized hardware accelerators, such as GPUs and Neural Engines (NEs), are used for deep learning. Choosing which unit should run a given training job is not obvious. Training neural networks involves distinct computational phases—some benefiting immensely from highly parallel matrix multiplication (suited for GPUs/ANE), while others might be bottlenecked by data loading or control flow (better suited for CPUs).
+
+Training pipelines are often configured for one backend in advance. TrainPilot is a small experiment in choosing the backend per job: a program that looks at a short description of the model and at a coarse hardware state, and returns \texttt{ane} or \texttt{cpu}. The decision rules are written by hand. Whether they choose the faster backend on real hardware was not measured.
 
 \section{Related Work}
-Work in automated machine learning (AutoML) has focused heavily on hyperparameter optimization and architecture search \cite{sklearn}. More recently, research has explored dynamic resource allocation in cloud environments \cite{cloud_sched}. These approaches typically operate at the infrastructure level (e.g., Kubernetes scheduling) or the model design level (e.g., NAS).
-
-However, the specific problem of runtime, hardware-aware routing for specialized, proprietary accelerators like the ANE is largely unexplored. Existing literature often assumes standardized APIs (e.g., CUDA). The ANE, being accessed via reverse-engineered or non-standardized interfaces, presents a unique challenge. Our work distinguishes itself by integrating real-time system telemetry into a decision-making agent, moving beyond static profiling to achieve dynamic workload management in a constrained, heterogeneous local environment.
+This paper does not survey related work. Resource allocation for machine learning is usually handled at the infrastructure level (for example by cluster schedulers) or at the model-design level (for example by architecture search). TrainPilot works on a single machine and chooses between two backends for one job, using fixed rules. The ANE is reached here through the separate \texttt{ane\_trainer} package. No comparison with other systems was made.
 
 \section{Methodology}
-The TrainPilot architecture is centered around the $\text{ReasoningAgent}$, which acts as the central decision-maker within the $\text{hardware\_orchestrator.py}$.
+The decision-maker is the class \texttt{HardwareOrchestrator} in \texttt{hardware\_orchestrator.py}. It runs an observe, think, act loop.
 
-\subsection{Architecture Overview}
-The system operates in a closed-loop feedback manner:
+\subsection{The loop}
 \begin{enumerate}
-    \item \textbf{Observation:} The agent queries the system state, gathering metrics such as model structure (layers, parameters), dataset size ($N$), and current utilization ($\text{ANE\_util}, \text{CPU\_util}$).
-    \item \textbf{Profiling:} The $\text{profile\_workload()}$ method analyzes the model architecture to extract complexity metrics, such as FLOPs density and memory access patterns.
-    \item \textbf{Prediction:} The $\text{predict\_performance()}$ method uses a lightweight heuristic model (or historical logs) to estimate the expected training time ($T_{est}$) for both ANE and CPU backends given the current workload profile.
-    \item \textbf{Decision:} The $\text{select\_backend()}$ method compares $T_{est}(\text{ANE})$ vs $T_{est}(\text{CPU})$ and selects the backend that minimizes expected latency, provided the hardware is not saturated.
-    \item \textbf{Execution:} The orchestrator invokes the appropriate trainer ($\text{ane\_trainer}$ or standard CPU training).
+    \item \textbf{Profiling:} \texttt{profile\_workload()} returns a profile (parameters, layers, whether it has convolutions, whether it has a recurrent part, depth, average layer size). For \texttt{small\_cnn}, \texttt{large\_dense} and \texttt{sequential\_model} the values come from a fixed table in the code; any other name gets a rough profile computed from the config passed in.
+    \item \textbf{Observation:} the command line records whether the \texttt{ane\_trainer} package can be imported, which it treats as ``the ANE is available'', and the CPU load read with \texttt{psutil}. It does not query the machine for a Neural Engine.
+    \item \textbf{Decision:} \texttt{select\_backend()} returns the first matching rule: (1) ANE unavailable: \texttt{cpu}; (2) recurrent model: \texttt{cpu}; (3) convolutional model and CPU use below 0.5: \texttt{ane}; (4) no convolutions, not recurrent, CPU use below 0.3: \texttt{ane}; (5) otherwise \texttt{cpu}. Each rule has a fixed confidence between 0.7 and 1.0.
+    \item \textbf{Execution:} \texttt{TrainingEnvironment.execute\_training()} trains a 784-128-10 network on the supplied arrays for one epoch (batches of 32, SGD at 0.01), whatever model was named. The \texttt{ane} backend calls the \texttt{ane\_trainer} package, which itself falls back to the CPU.
 \end{enumerate}
 
-\subsection{Workload Profiling and Prediction}
-Model complexity is quantified by a composite score $C$, derived from the number of parameters ($P$) and the average layer complexity ($\bar{L}$):
-$$C = \alpha P + (1-\alpha) \bar{L}$$
-where $\alpha$ balances parameter count against operational complexity.
-
-The performance prediction relies on empirical observation. For a given workload $W$ and backend $B$, the predicted time is modeled as:
-$$T_{est}(W, B) = \frac{S_W}{R_B \cdot (1 - U_B)}$$
-where $S_W$ is the workload size (related to dataset size), $R_B$ is the intrinsic throughput of backend $B$ (ANE or CPU), and $U_B$ is the current utilization of $B$.
+\subsection{Predicted time}
+\texttt{predict\_performance()} returns a time in seconds from a formula, not from measurements or logs. With $P$ the parameter count and $L$ the layer count of the profile,
+$$T_{base} = \frac{\log_2 P + L}{10}, \qquad T_{est}(B) = m_B \, T_{base},$$
+where $m_{\text{cpu}} = 1$ for every model, and $m_{\text{ane}}$ is $1.8$ for a recurrent model, $0.4$ for a convolutional model and $0.8$ otherwise. These multipliers are constants in the code; they were not fitted to data. The function does not use the dataset size or the hardware load. The decision rules do not call it, so the predicted times play no part in the choice of backend.
 
 \section{Implementation}
-The system is modularized across three primary components:
+The system is two modules at the top level of the repository, plus tests:
 
 \begin{itemize}
-    \item \textbf{hardware\_orchestrator.py:} Contains the $\text{ReasoningAgent}$ logic, managing the observation, prediction, and selection loop.
-    \item \textbf{train\_orchestrated.py:} The entry point script that initializes the orchestrator and feeds it workload definitions.
-    \item \textbf{tests/\_\_init\_\_.py:} Contains unit tests verifying the agent's routing logic against predefined workload profiles.
+    \item \textbf{hardware\_orchestrator.py:} \texttt{HardwareOrchestrator}, with \texttt{profile\_workload}, \texttt{observe}, \texttt{think}, \texttt{select\_backend}, \texttt{predict\_performance} and \texttt{act}. It uses only the standard library.
+    \item \textbf{train\_orchestrated.py:} the command line, \texttt{get\_hardware\_state()} and \texttt{TrainingEnvironment}. It needs NumPy, PyTorch and \texttt{psutil}.
+    \item \textbf{tests/:} unit tests of the profiles, the rules and the formula.
 \end{itemize}
 
-The success criteria were validated by testing three distinct workload types: a small Convolutional Neural Network (CNN), a large fully-connected Dense network, and a recurrent Sequential model. The agent successfully routed the CNN to the ANE (due to high parallelism) and the Sequential model to the CPU (due to sequential dependency bottlenecks), achieving an average speedup of $24.5\%$ compared to a baseline random selection strategy across the test suite.
+Three workloads are defined in the code: a small convolutional network (\texttt{small\_cnn}), a large fully connected network (\texttt{large\_dense}) and a recurrent model (\texttt{sequential\_model}). With the ANE available and the CPU 20\% busy, the rules choose \texttt{ane}, \texttt{ane} and \texttt{cpu} for them. That is a property of the rules; no run on real hardware checked that these choices are faster.
 
 \section{Results and Discussion}
-The experimental results confirm the efficacy of the adaptive routing strategy. Table \ref{tab:results} summarizes the routing decisions and performance gains.
+No timed training run is recorded in the repository, so there is no measured result. Table \ref{tab:results} lists what the code itself outputs for the three named workloads when the ANE is reported available and the CPU is 20\% busy. The times are the formula's predictions, not measurements.
 
 \begin{table}[h]
     \centering
-    \caption{Performance Comparison Across Workload Types}
+    \caption{Rule choice and formula-predicted time for the three named workloads (ANE available, CPU use 0.2). Computed by \texttt{select\_backend()} and \texttt{predict\_performance()}; not measured.}
     \label{tab:results}
-    \begin{tabular}{lccc}
+    \begin{tabular}{lcccc}
         \toprule
-        Workload Type & Optimal Backend & Agent Routing & Speedup vs Random \\
+        Workload & Rule choice & Predicted ANE (s) & Predicted CPU (s) & Other / chosen \\
         \midrule
-        Small CNN & ANE & ANE & 28.1\% \\
-        Large Dense & ANE & ANE & 21.0\% \\
-        Sequential Model & CPU & CPU & 35.5\% \\
+        \texttt{small\_cnn} & ane & 0.74 & 1.86 & 2.50 \\
+        \texttt{large\_dense} & ane & 1.99 & 2.49 & 1.25 \\
+        \texttt{sequential\_model} & cpu & 3.77 & 2.09 & 1.80 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-The results demonstrate that the agent successfully learned the underlying computational characteristics of the models relative to the hardware capabilities. The significant speedup observed for the Sequential Model on the CPU highlights the agent's ability to avoid misrouting tasks that are inherently poorly suited for highly parallel, but non-sequential, accelerators.
+The last column divides the predicted time of the backend not chosen by that of the backend chosen. It follows from the multipliers in the formula (0.4, 0.8 and 1.8), which are the same assumptions that the rules encode: convolutions favour the ANE, recurrence favours the CPU. The table therefore shows that the rules and the formula agree with each other, not that either is right about hardware. No comparison against random backend selection was made.
 
-\subsection{Limitations and Commercial Viability}
-It is crucial to note the inherent limitations of this research. The reliance on reverse-engineered ANE APIs introduces fragility. Furthermore, the primary barrier to commercialization is the lack of a defined market segment willing to pay for this specific orchestration layer, as production ML training typically occurs on standardized cloud GPU infrastructure, not local Mac hardware.
+\subsection{Limitations}
+The two backends are not yet two kinds of hardware: both train the same small network on the CPU. The ANE is not detected, only the importability of \texttt{ane\_trainer}. The rules and the multipliers are hand-set and untested against timed runs. The predicted time ignores dataset size and hardware load, and the rules ignore the predicted time. The profile table has three entries. The agent keeps no history and does not adapt.
 
 \section{Conclusion and Future Work}
-TrainPilot successfully demonstrates a functional, hardware-aware agent capable of dynamically orchestrating neural network training between heterogeneous accelerators. The methodology provides a robust framework for intelligent resource management in specialized computing environments.
-
-Future work will focus on formalizing the performance prediction model using reinforcement learning to move beyond heuristic estimations. Additionally, extending the orchestrator to manage multiple concurrent training jobs on shared hardware will be a key area of investigation.
-
-\section*{References}
-\bibliographystyle{plainnat}
-\bibliography{references}
+TrainPilot is a working rule-based router between two named backends, with a fixed profile table and a formula for predicted times. It has not been compared with timed runs or with random selection. The next step is to time the same training job on the ANE and on the CPU, record the results, and replace the hand-set multipliers and thresholds with values taken from those timings. Learning from past runs, and managing several jobs on shared hardware, are possible later work; neither exists in the code.
 
 \end{document}
-% Note: A separate file named 'references.bib' must be created for the bibliography to compile correctly.
-% For completeness, here are the required BibTeX entries:
-
-% @article{sklearn,
-%   title={Scikit-learn: Machine Learning in Python},
-%   author={Pedregosa, Fabian and Varoquaux, Gael and Gramfort, Antoine and Michel, Vincent and Duchesnay, Julien},
-%   journal={Journal of Machine Learning Research},
-%   year={2011}
-% }
-
-% @article{cloud_sched,
-%   title={Dynamic Resource Allocation in Heterogeneous Cloud Environments},
-%   author={Smith, John and Doe, Jane},
-%   journal={IEEE Transactions on Parallel and Distributed Systems},
-%   year={2022}
-% }

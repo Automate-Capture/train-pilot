@@ -78,7 +78,7 @@ print(agent.predict_performance(profile, "ane"), agent.predict_performance(profi
 
 ## What is and is not measured
 
-The project's paper (`paper/TrainPilot-Young2026.pdf`, source `paper/main.tex`) reports an average speedup of 24.5% over random backend selection. In the repository that figure comes from the formula above: `tests/test_integration.py` (`TestSpeedupCalculationAC22`) computes the speedup from `predict_performance()` for both backends. It is not a comparison of timed training runs, and no results file is recorded. The tests in `tests/` check the profile, the rules and the formula; run them with `pip install pytest` and `pytest tests/`.
+The project's paper (`paper/TrainPilot-Young2026.pdf`, source `paper/main.tex`) reported an average speedup of 24.5% over random backend selection; the corrected paper no longer does. In the repository that figure came from the formula above: `tests/test_integration.py` (`TestSpeedupCalculationAC22`) computes the speedup from `predict_performance()` for both backends. It is not a comparison of timed training runs, and no results file is recorded. The tests in `tests/` check the profile, the rules and the formula; run them with `pip install pytest` and `pytest tests/`.
 
 ## API Reference
 

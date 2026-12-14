@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "train-pilot"
 version = "0.1.0"
-description = "Hardware-aware agent to orchestrate and optimize NN training workloads."
+description = "Rule-based agent that chooses the ANE or CPU backend for a described neural-network training job."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -53,3 +53,6 @@ select = ["E", "F", "W", "I", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+include = ["hardware_orchestrator.py", "train_orchestrated.py"]
